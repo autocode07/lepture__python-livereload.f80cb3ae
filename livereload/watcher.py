@@ -207,9 +207,30 @@ class INotifyWatcher(Watcher):
         self.callback = None
 
     def watch(self, path, func=None, delay=None, ignore=None):
-        flag = pyinotify.IN_CREATE | pyinotify.IN_DELETE | pyinotify.IN_MODIFY
-        self.wm.add_watch(path, flag, rec=True, do_glob=True, auto_add=True)
+        """TODO: Implement this function"""
+        # Call parent's watch method to maintain task registry
         Watcher.watch(self, path, func, delay, ignore)
+    
+        # Set up inotify watches
+        mask = pyinotify.IN_MODIFY | pyinotify.IN_CREATE | pyinotify.IN_DELETE | pyinotify.IN_MOVED_TO | pyinotify.IN_MOVED_FROM
+    
+        if os.path.isfile(path):
+            # Watch the directory containing the file
+            directory = os.path.dirname(path)
+            if directory:
+                self.wm.add_watch(directory, mask, rec=False)
+        elif os.path.isdir(path):
+            # Watch the directory recursively
+            self.wm.add_watch(path, mask, rec=True)
+        else:
+            # For glob patterns, watch all matching files/directories
+            for matched_path in glob.glob(path):
+                if os.path.isfile(matched_path):
+                    directory = os.path.dirname(matched_path)
+                    if directory:
+                        self.wm.add_watch(directory, mask, rec=False)
+                elif os.path.isdir(matched_path):
+                    self.wm.add_watch(matched_path, mask, rec=True)
 
     def inotify_event(self, event):
         self.callback()
