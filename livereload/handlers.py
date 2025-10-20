@@ -177,14 +177,8 @@ class MtimeStaticFileHandler(web.StaticFileHandler):
     @classmethod
     def _get_cached_version(cls, abs_path):
         def _load_version(abs_path):
-            try:
-                hsh = cls.get_content_version(abs_path)
-                mtm = cls.get_content_modified_time(abs_path)
-
-                return mtm, hsh
-            except Exception:
-                gen_log.error("Could not open static file %r", abs_path)
-                return None, None
+            """TODO: Implement this function"""
+            pass
 
         with cls._lock:
             hashes = cls._static_hashes

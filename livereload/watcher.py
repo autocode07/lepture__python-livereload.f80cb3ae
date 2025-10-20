@@ -51,8 +51,15 @@ class Watcher(object):
 
     def ignore(self, filename):
         """Ignore a given filename or not."""
-        _, ext = os.path.splitext(filename)
-        return ext in ['.pyc', '.pyo', '.o', '.swp']
+        # Normalize the path and split into components
+        path_parts = os.path.normpath(filename).split(os.sep)
+    
+        # Check if any part of the path is in ignored_dirs
+        for part in path_parts:
+            if part in self.ignored_dirs:
+                return True
+    
+        return False
 
     def watch(self, path, func=None, delay=0, ignore=None):
         """Add a task to watcher.

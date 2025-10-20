@@ -170,13 +170,8 @@ class Server(object):
                     CPU usage.
     """
     def __init__(self, app=None, watcher=None):
-        self.root = None
-
-        self.app = app
-        if not watcher:
-            watcher_cls = get_watcher_class()
-            watcher = watcher_cls()
-        self.watcher = watcher
+        """TODO: Implement this function"""
+        pass
 
     def watch(self, filepath, func=None, delay=None, ignore=None):
         """Add the given filepath for watcher list.
@@ -325,4 +320,6 @@ class Server(object):
         logger.addHandler(channel)
 
         # need a tornado logging handler to prevent IOLoop._setup_logging
+        logging.getLogger('tornado').addHandler(channel)
+      # need a tornado logging handler to prevent IOLoop._setup_logging
         logging.getLogger('tornado').addHandler(channel)
